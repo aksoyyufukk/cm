@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gizemli Tahmin</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle, #1a1a1a 0%, #000000 100%);
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        /* Arkaplan Gerilim Efekti */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .container {
+            text-align: center;
+            z-index: 1;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            margin-bottom: 20px;
+            transition: all 0.5s ease;
+        }
+
+        #message {
+            height: 30px;
+            margin-bottom: 20px;
+            color: #ff4d4d;
+            font-size: 1.1rem;
+            font-style: italic;
+        }
+
+        input[type="number"] {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #444;
+            color: #fff;
+            font-size: 2rem;
+            text-align: center;
+            width: 150px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-bottom-color: #888;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 10px 25px;
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #fff;
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Sayılar arasındaki okları kaldırmak için */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay"></div>
+
+    <div class="container">
+        <div id="message"></div>
+        <h1 id="question">Sence Kaç cm?</h1>
+        
+        <div id="input-area">
+            <input type="number" id="guessInput" placeholder="..." autocomplete="off">
+            <br>
+            <button onclick="checkGuess()">Tahmin Et</button>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById('guessInput');
+        const message = document.getElementById('message');
+        const question = document.getElementById('question');
+        const inputArea = document.getElementById('input-area');
+
+        function checkGuess() {
+            const userGuess = input.value;
+
+            if (userGuess === "175") {
+                // Doğru cevap durumu
+                message.innerText = "";
+                question.innerText = "TEBRİKLER İYİ GÖZLEM";
+                question.style.color = "#00ff88";
+                question.style.textShadow = "0 0 20px #00ff88";
+                inputArea.style.display = "none";
+                
+                // Konfeti Patlatma
+                fireConfetti();
+            } else {
+                // Yanlış cevap durumu
+                message.innerText = "Üzgünüm tekrardan bir süzmelisin...";
+                input.value = "";
+                input.focus();
+                
+                // Hafif bir titreme efekti
+                question.style.transform = "translateX(5px)";
+                setTimeout(() => question.style.transform = "translateX(-5px)", 50);
+                setTimeout(() => question.style.transform = "translateX(0)", 100);
+            }
+        }
+
+        function fireConfetti() {
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+
+              if (timeLeft <= 0) {
+                return clearInterval(interval);
+              }
+
+              var particleCount = 50 * (timeLeft / duration);
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+
+        // Enter tuşuna basınca da çalışsın
+        input.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkGuess();
+            }
+        });
+    </script>
+</body>
+</html>
